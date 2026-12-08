@@ -13,7 +13,8 @@
 <style>
   /* Layout: a night sky like the app's, one centered column. The hero pairs the pitch with the home screen; an
      Overview / Updates / Help toggle splits what the app does from every version's notes and the how-tos.
-     Features are screenshot cards. */
+     Features are screenshot cards in rows of three, each row under its own heading; sharing and quick add each
+     get a screenshot beside their steps. */
   :root {
     --bg: #05060C;
     --panel: #0D1024;
@@ -169,14 +170,23 @@
   }
   .feature img { width: 100%; aspect-ratio: 1206 / 1100; object-fit: cover; border-bottom: 1px solid var(--line); background: var(--raised); }
   .feature div { padding: 16px 18px 20px; display: grid; gap: 6px; align-content: start; }
-  .feature h3 { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 600; }
+  .feature h4 { margin: 0; font-family: var(--display); font-size: 19px; font-weight: 600; text-wrap: balance; }
   .feature p { color: var(--dim); font-size: 15px; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+  /* A heading and a hairline over each row of cards, like the app's own section labels. */
+  .kinds { display: grid; gap: 36px; }
+  .kind-label {
+    display: flex; align-items: center; gap: 14px; margin-bottom: 14px;
+    font: 500 12px/1 var(--mono); letter-spacing: 0.22em; text-transform: uppercase;
+  }
+  .kind-label::after { content: ""; flex: 1; height: 1px; background: var(--line); }
   .scroll-hint { display: none; text-align: center; color: var(--dim); font: 500 12px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; }
 
-  /* Quick add: the screenshot beside what you type and the chips you get */
-  .quick { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 24px; align-items: center; }
-  .quick img { border-radius: 22px; border: 1px solid var(--line); box-shadow: var(--shadow); aspect-ratio: 1206 / 1100; object-fit: cover; }
+  /* Sharing and quick add: a screenshot beside the steps, or beside what you type and the chips you get */
+  .spot { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 24px; align-items: center; }
+  .spot.flip { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); }
+  .spot.flip > img { order: 2; }
+  .spot img.tall { aspect-ratio: 720 / 836; }
+  .spot img { border-radius: 22px; border: 1px solid var(--line); box-shadow: var(--shadow); aspect-ratio: 1206 / 1100; object-fit: cover; }
   .table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
   table { width: 100%; border-collapse: collapse; min-width: 460px; }
   th, td { text-align: left; padding: 12px 16px; border-top: 1px solid var(--line); vertical-align: top; }
@@ -245,8 +255,9 @@
     .features::-webkit-scrollbar { display: none; }
     .feature { scroll-snap-align: start; }
     .scroll-hint { display: block; margin-top: -14px; }
-    .quick { grid-template-columns: minmax(0, 1fr); }
-    .quick img { max-width: 420px; justify-self: center; }
+    .spot, .spot.flip { grid-template-columns: minmax(0, 1fr); }
+    .spot img { width: 100%; max-width: min(100%, 420px); justify-self: center; }
+    .spot.flip > img { order: 0; }
     .release { padding: 20px; }
   }
 </style>
@@ -271,7 +282,7 @@
         </div>
         <h1>Comet ToDo</h1>
         <p class="pitch">A calm, private to-do app with a night-sky look.</p>
-        <p class="sub">It shows what matters today, keeps you from losing anything by accident, and uses on-device AI only where it saves you typing.</p>
+        <p class="sub">It shows what matters today, keeps you from losing anything by accident, shares a list live with a friend, and uses on-device AI only where it saves you typing.</p>
         <div class="join">
           <div class="join-row">
             <a class="button" href="https://testflight.apple.com/join/DXczWgmJ" target="_blank" rel="noopener">Join the beta on TestFlight</a>
@@ -282,90 +293,126 @@
           <p class="android-note">On Android? It's tested through Google Play. <a href="#get">Here's how to join</a>.</p>
         </div>
       </div>
-      <img class="phone" src="screenshots/home.jpg" alt="The main screen: a greeting, today's summary and progress ring, filter chips, and tasks grouped by Overdue, Today, Tomorrow and Later">
+      <img class="phone" src="screenshots/home.jpg" alt="The main screen: Good morning, 2 tasks for today and 1 overdue, a ring showing 3 left, the filter chips with a pencil at the end, and tasks under Overdue, Today, Tomorrow and Later">
     </header>
+
+    <section aria-labelledby="why">
+      <h2 class="label" id="why">Why Comet ToDo</h2>
+      <div class="why">
+        <div><h3>It gets to the point</h3><p>Open it and today is right there: what's overdue, what's due, and a ring showing how much is left.</p></div>
+        <div><h3>It's hard to lose things</h3><p>A swipe archives instead of deleting, the Archive works like a Trash you can restore from, and ✕ asks before throwing away what you typed.</p></div>
+        <div><h3>It stays lean</h3><p>One "this matters" marker (Urgent), not flags plus priorities plus stars.</p></div>
+        <div><h3>It's private</h3><p>No account, no ads, no tracking. Your tasks stay on your device, unless you share a list with a friend.</p></div>
+        <div><h3>It's smart without taking over</h3><p>Quick add reads dates as you type, and it always shows what it understood before anything changes.</p></div>
+        <div><h3>It fits you</h3><p>Any text size, landscape, VoiceOver and TalkBack, and buttons from Small to Extra Large. It stays tidy however many lists and tasks you add.</p></div>
+      </div>
+    </section>
 
     <section aria-labelledby="features">
       <h2 class="label" id="features">Everything it does</h2>
-      <div class="features">
-        <article class="feature">
-          <img src="screenshots/features/glance.jpg" alt="The top of the main screen: Good evening, 2 tasks for today and 1 overdue, a ring showing 3 left, and filter chips" loading="lazy">
-          <div>
-            <h3><span class="dot" style="background: var(--sky)"></span>Your day at a glance</h3>
-            <p>A greeting, a one-line summary and a progress ring. Filter by All, Today, Upcoming, Someday, Urgent or a list.</p>
+      <div class="kinds">
+        <div class="kind">
+          <h3 class="kind-label" style="color: var(--sky)">Your day</h3>
+          <div class="features">
+            <article class="feature">
+              <img src="screenshots/features/glance.jpg" alt="The top of the main screen: Good morning, 2 tasks for today and 1 overdue, a ring showing 3 left, filter chips with a pencil at the end, and the Overdue label" loading="lazy">
+              <div>
+                <h4>Your day at a glance</h4>
+                <p>A greeting, a one-line summary and a ring of what's left. Filter by Today, Upcoming, Someday, Urgent or a list, and fold Overdue away when it piles up. A Today widget for the Home Screen, and the Lock Screen on iPhone.</p>
+              </div>
+            </article>
+            <article class="feature">
+              <img src="screenshots/features/calendar.jpg" alt="The Calendar tab: December 2026 as a month grid, with dots under the days that have tasks or events" loading="lazy">
+              <div>
+                <h4>Calendar and search</h4>
+                <p>Month and week views, with the events from calendars you pick beside your tasks. Drag a task to another day, or make one from an event. Search covers notes and the Archive too.</p>
+              </div>
+            </article>
+            <article class="feature">
+              <img src="screenshots/features/archive.jpg" alt="The Archive, titled Past chronicles: finished tasks grouped by week, each with a restore button" loading="lazy">
+              <div>
+                <h4>Archive, with undo built in</h4>
+                <p>Finished tasks move here on their own, grouped by week. Restore anything with a swipe. Deleting for good only happens here.</p>
+              </div>
+            </article>
           </div>
-        </article>
-        <article class="feature">
-          <img src="screenshots/features/reminder.jpg" alt="A task's details with a time of 9:00 AM, an Alarm switch, and Remind me set to 30 minutes before" loading="lazy">
-          <div>
-            <h3><span class="dot" style="background: var(--lavender)"></span>Reminders and alarms</h3>
-            <p>A notification at the due time or earlier, with Complete and Snooze buttons. Alarm rings full screen, even on silent, with a tone you pick for each task.</p>
+          <p class="scroll-hint" aria-hidden="true">Swipe for more →</p>
+        </div>
+        <div class="kind">
+          <h3 class="kind-label" style="color: var(--lavender)">Reminders</h3>
+          <div class="features">
+            <article class="feature">
+              <img src="screenshots/features/reminder.jpg" alt="A task's Time with quick times under it, In 5 min and In 1 hr under From now and a saved time under Times of day, then Alarm, and Remind me set to 30 minutes before" loading="lazy">
+              <div>
+                <h4>Reminders and alarms</h4>
+                <p>A notification at the due time or earlier, with Complete and Snooze buttons. An alarm rings full screen, even on silent, with a tone you pick for each task or a sound of your own. Quick times set the time in one tap.</p>
+              </div>
+            </article>
+            <article class="feature">
+              <img src="screenshots/features/repeat.jpg" alt="A task's Repeat set to Hourly, Every 1 hr 30 min, with wheels for hours and minutes" loading="lazy">
+              <div>
+                <h4>Repeats</h4>
+                <p>Every so many minutes or hours, daily, weekly on the days you pick, or monthly. Complete one and the next appears, keeping to its beat.</p>
+              </div>
+            </article>
+            <article class="feature">
+              <img src="screenshots/features/urgent.jpg" alt="A task swiped to the right, showing the pink Urgent button, below a task marked Urgent" loading="lazy">
+              <div>
+                <h4>Urgent</h4>
+                <p>Swipe right or type <span style="font-family: var(--mono)">!</span>. An urgent task with no date counts as today's until it's done.</p>
+              </div>
+            </article>
           </div>
-        </article>
-        <article class="feature">
-          <img src="screenshots/features/repeat.jpg" alt="Repeat set to Weekly on Mon, Wed and Fri, with the three days lit up" loading="lazy">
-          <div>
-            <h3><span class="dot" style="background: var(--gold)"></span>Repeats</h3>
-            <p>Daily, weekly on the days you pick, or monthly. Complete one and the next appears.</p>
+        </div>
+        <div class="kind">
+          <h3 class="kind-label" style="color: var(--gold)">Lists, notes and looks</h3>
+          <div class="features">
+            <article class="feature">
+              <img src="screenshots/features/checklist.jpg" alt="The Groceries checklist: Coffee beans and Milk, an Add item line, and Eggs crossed off under Completed" loading="lazy">
+              <div>
+                <h4>Lists and checklists</h4>
+                <p>Lists with their own color and icon, set up from the pencil at the end of the chips. A checklist is for plain items: type, press Return, type the next. On-device AI can suggest which list a new task belongs in.</p>
+              </div>
+            </article>
+            <article class="feature">
+              <img src="screenshots/features/suggestion.jpg" alt="A new task with a bill attached and a suggested title, Pay electricity bill, with the amount due and a due date of Tue, Dec 15" loading="lazy">
+              <div>
+                <h4>Notes, attachments and suggestions</h4>
+                <p>Take a photo, or add photos, PDFs and files. On-device AI suggests a title: a to-do for a bill, the appointment and its date and time for an appointment card, or "Photo of a cardinal" for a photo.</p>
+              </div>
+            </article>
+            <article class="feature">
+              <img src="screenshots/features/themes.jpg" alt="The Theme screen: Comet (picked), Aurora, Nebula and Lunar, each with a sample task in its own colors, with Daylight and Custom below" loading="lazy">
+              <div>
+                <h4>Themes, or your own</h4>
+                <p>Five looks, from the starry Comet to the light Daylight, or make one from a color or a photo of yours. Text stays readable whatever you pick.</p>
+              </div>
+            </article>
           </div>
-        </article>
-        <article class="feature">
-          <img src="screenshots/features/urgent.jpg" alt="A task swiped to the right, showing the pink Urgent button, above and below tasks marked Urgent" loading="lazy">
-          <div>
-            <h3><span class="dot" style="background: var(--pink)"></span>Urgent</h3>
-            <p>Swipe right or type <span style="font-family: var(--mono)">!</span>. An urgent task with no date counts as today's until it's done.</p>
-          </div>
-        </article>
-        <article class="feature">
-          <img src="screenshots/features/suggestion.jpg" alt="A new task with a bill attached and a suggested title, Pay electricity bill, with the amount and a due date of Thu, Nov 12" loading="lazy">
-          <div>
-            <h3><span class="dot" style="background: var(--periwinkle)"></span>Notes, attachments and suggestions</h3>
-            <p>Take a photo, or add photos, PDFs and files. On-device AI suggests a title: a to-do for a bill, the appointment and its date and time for an appointment card, or "Photo of a cardinal" for a photo.</p>
-          </div>
-        </article>
-        <article class="feature">
-          <img src="screenshots/features/checklist.jpg" alt="The Groceries checklist: Coffee beans and Milk, an Add item line, and Eggs crossed off" loading="lazy">
-          <div>
-            <h3><span class="dot" style="background: var(--sky)"></span>Lists and checklists</h3>
-            <p>Lists with their own color and icon. On-device AI can suggest which list a new task belongs in. A checklist is for plain items: type, press Return, type the next. Press and hold a list to edit it.</p>
-          </div>
-        </article>
-        <article class="feature">
-          <img src="screenshots/features/calendar.jpg" alt="The calendar tab: November 2026 as a month grid, with dots under days that have tasks" loading="lazy">
-          <div>
-            <h3><span class="dot" style="background: var(--lavender)"></span>Calendar and search</h3>
-            <p>Month and week views; drag a task to another day. Pick which calendars' events show alongside, and make a task from any event. Search covers notes and the Archive too.</p>
-          </div>
-        </article>
-        <article class="feature">
-          <img src="screenshots/features/archive.jpg" alt="The Archive, titled Past chronicles: finished tasks grouped by week, each with a restore button" loading="lazy">
-          <div>
-            <h3><span class="dot" style="background: var(--gold)"></span>Archive, with undo built in</h3>
-            <p>Finished tasks move here on their own, grouped by week. Restore anything with a swipe. Deleting for good only happens here.</p>
-          </div>
-        </article>
-        <article class="feature">
-          <img src="screenshots/features/themes.jpg" alt="The Theme screen: Comet, Aurora (picked), Nebula and Lunar, each with a sample task in its own colors" loading="lazy">
-          <div>
-            <h3><span class="dot" style="background: var(--periwinkle)"></span>Themes, or your own</h3>
-            <p>Five looks, from the starry Comet to the light Daylight, or make one from a color or a photo of yours. Text stays readable whatever you pick.</p>
-          </div>
-        </article>
-        <article class="feature">
-          <img src="screenshots/features/largetext.jpg" alt="The main screen at a very large text size, still fitting the greeting, summary and chips" loading="lazy">
-          <div>
-            <h3><span class="dot" style="background: var(--pink)"></span>Any text size, plus widgets</h3>
-            <p>Works at every text size, in landscape and with VoiceOver or TalkBack, and buttons can be Large or Extra Large. A Today widget for the Home Screen, and the Lock Screen on iPhone.</p>
-          </div>
-        </article>
+        </div>
       </div>
-      <p class="scroll-hint" aria-hidden="true">Swipe for more →</p>
+    </section>
+
+    <section aria-labelledby="share">
+      <h2 class="label" id="share">Share a list with a friend</h2>
+      <p class="lede">Plan a trip or a grocery run together. What one of you changes shows up on the other's phone, iPhone or Android, with no account to make.</p>
+      <div class="spot flip">
+        <img class="tall" src="screenshots/features/sharing.jpg" alt="Edit lists, titled Your lists: Personal, Work and Groceries, each with a share button, then New list and Join a Shared List" loading="lazy">
+        <div class="card">
+          <ol>
+            <li>Tap the <strong>pencil</strong> at the end of your list chips, then the list.</li>
+            <li>Tap <strong>Share with a Friend</strong>, then <strong>Send the Code</strong>.</li>
+            <li>Your friend taps <strong>Join a Shared List</strong> in the same place and enters the code.</li>
+          </ol>
+          <p>Tasks, notes, alarms and photos stay in step. A task a friend adds reminds you on time, even with Comet ToDo closed. Just passing something along? <strong>Send a Copy</strong> sends a task or a list as words, to any app. <a href="#help" data-view="help">More in Help</a>.</p>
+        </div>
+      </div>
     </section>
 
     <section aria-labelledby="quick">
       <h2 class="label" id="quick">Type it like you'd say it</h2>
       <p class="lede">Write the task in plain words. Chips under the title show what Comet ToDo understood; tap one to keep those words as text instead.</p>
-      <div class="quick">
+      <div class="spot">
         <img src="screenshots/features/quickadd.jpg" alt="A new task typed as Gym every Mon and Wed 7am, with chips reading Tomorrow, 7:00 AM and Weekly on Mon, Wed" loading="lazy">
         <div class="table-scroll">
           <table>
@@ -379,17 +426,6 @@
             </tbody>
           </table>
         </div>
-      </div>
-    </section>
-
-    <section aria-labelledby="why">
-      <h2 class="label" id="why">Why Comet ToDo</h2>
-      <div class="why">
-        <div><h3>It gets to the point</h3><p>Open it and today is right there: what's overdue, what's due, and a ring showing how much is left.</p></div>
-        <div><h3>It's hard to lose things</h3><p>A swipe archives instead of deleting, and the Archive works like a Trash you can restore from.</p></div>
-        <div><h3>It stays lean</h3><p>One "this matters" marker (Urgent), not flags plus priorities plus stars.</p></div>
-        <div><h3>It's private</h3><p>No account, no ads, no tracking. Your tasks stay on your device, unless you share a list with a friend.</p></div>
-        <div><h3>It's smart without taking over</h3><p>Quick add reads dates as you type, and it always shows what it understood before anything changes.</p></div>
       </div>
     </section>
 
@@ -448,7 +484,33 @@
       <div class="notes">
         <article class="release">
           <header>
-            <h3>1.9.4 <span class="latest">Latest</span></h3>
+            <h3>1.9.5 <span class="latest">Latest</span></h3>
+            <span class="build">Build 18 · December 2026</span>
+          </header>
+          <div class="group">
+            <h4>Changes</h4>
+            <ul>
+              <li><strong>Hourly repeats.</strong> Repeat has Hourly now: every so many hours and minutes, set on two wheels, from every minute up to every 23 hr 59 min. It counts from the task's time, and a late one keeps to the same beat: every 2 hours from 9:00, completed at 1:30, is next due at 3:00. In a shared list, everyone needs 1.9.5 for it.</li>
+              <li><strong>Quick times in a tidy grid.</strong> In a task, every quick time shows at once, four across, under From now and Times of day, earliest first. With larger buttons or text there are three or two across.</li>
+              <li><strong>Settings → Times.</strong> Quick times and Remind me are a row each, saying how many you have, and each opens its own screen.</li>
+              <li><strong>Overdue folds away.</strong> Tap the Overdue label to fold its tasks away, and again to bring them back. Its count stays showing, so a long backlog doesn't bury today's tasks.</li>
+              <li><strong>A busy day gets the room in the Calendar.</strong> In Month, as you scroll a day's tasks, the month folds down to that week, and opens again back at the top.</li>
+              <li><strong>Small buttons.</strong> Settings → Button size has Small: buttons, filter chips and completion circles get smaller, so more fits in a row. What you tap stays as big.</li>
+              <li><strong>Edit lists is a pencil,</strong> so your list names have more room. Screen readers still call it Edit lists.</li>
+            </ul>
+          </div>
+          <div class="group">
+            <h4>Fixes</h4>
+            <ul>
+              <li><strong>Long list names stay tidy.</strong> A long name ends in "…" instead of running off the screen. On Android, it wraps beside its count in Edit lists and "N more".</li>
+              <li><strong>iPhone at the largest text:</strong> a task's List shows the whole name.</li>
+              <li><strong>Adding a quick time or reminder time when you're at the most says so,</strong> instead of "That's already a quick time".</li>
+            </ul>
+          </div>
+        </article>
+        <article class="release">
+          <header>
+            <h3>1.9.4</h3>
             <span class="build">Build 17 · December 2026</span>
           </header>
           <div class="group">
@@ -760,7 +822,7 @@
             <li><strong>Urgent with a time rings.</strong> Turning on Urgent in a task with a time, or typing <span style="font-family: var(--mono)">!</span> with a time, turns its Alarm on too, so it rings even on silent. Switch Alarm off in the task if a notification is enough.</li>
             <li><strong>See finished tasks:</strong> the ✓ button at the top shows or hides them. They stay in their list for 3 days, then move to the Archive. <strong>Settings → Archive</strong> changes when.</li>
             <li><strong>Rearrange tasks</strong> inside one of your lists: tap its chip, then press and hold a task and drag it. All, Today, Upcoming and Someday sort by date on their own.</li>
-            <li><strong>Make a checklist</strong> for plain items like groceries: tap <strong>Edit lists → New list</strong> and choose <strong>Checklist</strong>. Type an item and press Return for the next.</li>
+            <li><strong>Make a checklist</strong> for plain items like groceries: tap the <strong>pencil</strong> at the end of the list chips, then <strong>New list</strong>, and choose <strong>Checklist</strong>. Type an item and press Return for the next.</li>
             <li><strong>Remove an attachment:</strong> in the task, press and hold its picture and tap <strong>Remove</strong>.</li>
             <li><strong>Search the Archive:</strong> on iPhone, pull down in the Archive to show its search field.</li>
           </ul>
@@ -792,10 +854,10 @@
           <h3>Share a list live</h3>
           <p>Work on a list together, like a trip or a project: what one of you changes shows up on the other's phone, iPhone or Android. A new task with a reminder reminds them on time even with Comet ToDo closed, with a quiet note saying who added it; the rest shows up as soon as they open it. No messages needed.</p>
           <ol>
-            <li>Tap <strong>Edit lists</strong> at the end of the list chips, then the list.</li>
+            <li>Tap the <strong>pencil</strong> at the end of the list chips (Edit lists), then the list.</li>
             <li>Under Sharing, tap <strong>Share with a Friend</strong>. A code like K7QM-4XPA appears.</li>
             <li>Tap <strong>Send the Code</strong> and send it any way you like.</li>
-            <li>Your friend taps <strong>Edit lists → Join a Shared List</strong>, enters the code and taps <strong>Find</strong>, then checks the list's name and taps <strong>Join</strong>. On Android, both are the <strong>✓</strong> button.</li>
+            <li>Your friend taps the <strong>pencil</strong>, then <strong>Join a Shared List</strong>, enters the code and taps <strong>Find</strong>, then checks the list's name and taps <strong>Join</strong>. On Android, both are the <strong>✓</strong> button.</li>
           </ol>
           <p>A shared list has two figures on its chip. Tasks, notes and their formatting, dates, Urgent, alarms and photos are shared; PDFs and other files stay on your phone. Rather not have a shared list's alarms? Turn on <strong>Mute Alarms Here</strong> under its Sharing, and they come as notifications, on your phone only. <strong>Stop Sharing</strong> (or <strong>Leave Shared List</strong> for a friend) ends it, and everyone keeps the tasks.</p>
         </div>
@@ -808,7 +870,7 @@ Repeats weekly on Saturday
 
 Ask about the trip in March.</pre>
           <ol>
-            <li>Open a task and tap <strong>Send a Copy</strong>. For a whole list, tap <strong>Edit lists</strong> at the end of the list chips, then the share button next to the list.</li>
+            <li>Open a task and tap <strong>Send a Copy</strong>. For a whole list, tap the <strong>pencil</strong> at the end of the list chips, then the share button next to the list.</li>
             <li>Send it any way you like: Messages, Mail, Notes, WhatsApp, Gmail or Copy.</li>
           </ol>
           <p>It's a copy, so later changes don't sync. To have the tasks in your friend's Comet ToDo and keep them in step, share the list live instead.</p>
